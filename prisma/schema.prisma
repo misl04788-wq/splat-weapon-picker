@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  nickname     String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  weapons      UserWeapon[]
+
+  @@map("splat_user")
+}
+
+model UserWeapon {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  weaponName String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weaponName])
+  @@index([userId])
+  @@map("splat_user_weapon")
+}
