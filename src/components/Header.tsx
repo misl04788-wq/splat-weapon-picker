@@ -13,29 +13,29 @@ export default function Header() {
   };
 
   return (
-    <header className="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
+    <header className="glass sticky top-0 z-50">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-        <Link href="/" className="text-xl font-bold text-green-400 hover:text-green-300">
+        <Link href="/" className="text-xl font-bold text-gradient hover:opacity-80 transition-opacity">
           SplatPicker
         </Link>
         <nav className="flex items-center gap-3 text-sm">
           {loading ? null : user ? (
             <>
-              <Link href="/mypage" className="hover:text-green-300">
+              <Link href="/mypage" className="text-slate-300 hover:text-indigo-300 transition-colors">
                 マイブキ
               </Link>
-              <Link href="/recommend" className="bg-green-600 hover:bg-green-500 px-3 py-1.5 rounded text-white">
+              <Link href="/recommend" className="bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg text-white transition-colors">
                 ブキ診断
               </Link>
-              <span className="text-gray-400">{user.nickname}</span>
-              <button onClick={handleLogout} className="text-gray-400 hover:text-gray-200">
+              <span className="text-slate-400">{user.nickname}</span>
+              <button onClick={handleLogout} className="text-slate-400 hover:text-slate-200 transition-colors">
                 ログアウト
               </button>
             </>
           ) : (
             <>
-              <Link href="/login" className="hover:text-green-300">ログイン</Link>
-              <Link href="/register" className="bg-green-600 hover:bg-green-500 px-3 py-1.5 rounded text-white">
+              <Link href="/login" className="text-slate-300 hover:text-indigo-300 transition-colors">ログイン</Link>
+              <Link href="/register" className="bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg text-white transition-colors">
                 登録
               </Link>
             </>

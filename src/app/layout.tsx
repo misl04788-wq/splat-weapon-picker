@@ -23,7 +23,7 @@ export default function RootLayout({
       <head>
         <meta charSet="utf-8" />
       </head>
-      <body className={`${geistSans.variable} antialiased bg-gray-900 text-gray-100 min-h-screen`}>
+      <body className={`${geistSans.variable} antialiased bg-slate-950 text-gray-100 min-h-screen`}>
         {children}
       </body>
     </html>

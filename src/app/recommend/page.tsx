@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Header from "@/components/Header";
 import { useAuth } from "@/lib/useAuth";
 import { RULES } from "@/lib/stages";
@@ -59,95 +60,122 @@ export default function RecommendPage() {
   if (authLoading) return null;
   if (!user) return null;
 
+  const rankColors = [
+    "from-amber-400 to-yellow-500",
+    "from-slate-300 to-slate-400",
+    "from-amber-600 to-amber-700",
+  ];
+
+  const rankLabels = ["1st", "2nd", "3rd"];
+
   return (
     <>
       <Header />
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-6">ブキ診断</h1>
+      <main className="relative min-h-[calc(100vh-56px)]">
+        {/* Background accent */}
+        <div className="absolute top-0 right-0 w-1/2 h-full opacity-20 hidden lg:block">
+          <Image
+            src="/hero-bicycle.png"
+            alt=""
+            fill
+            className="object-cover object-left"
+          />
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent to-slate-950" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-transparent to-slate-950" />
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mb-8">
-          <div>
-            <label className="block text-sm text-gray-400 mb-1">ルール</label>
-            <select
-              value={rule}
-              onChange={(e) => setRule(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-green-500"
-              required
-            >
-              <option value="">ルールを選択...</option>
-              {RULES.map((r) => (
-                <option key={r} value={r}>{r}</option>
-              ))}
-            </select>
-          </div>
+        <div className="relative z-10 max-w-3xl mx-auto px-4 py-8">
+          <h1 className="text-2xl font-bold mb-6 text-gradient animate-fade-in-up">ブキ診断</h1>
 
-          <div>
-            <label className="block text-sm text-gray-400 mb-1">ステージ</label>
-            <select
-              value={stage}
-              onChange={(e) => setStage(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-green-500"
-              required
-            >
-              <option value="">ステージを選択...</option>
-              {STAGES.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || !rule || !stage}
-            className="w-full bg-green-600 hover:bg-green-500 disabled:bg-gray-600 text-white font-bold py-3 rounded-lg transition-colors text-lg"
-          >
-            {loading ? "AIが分析中..." : "ブキを診断する"}
-          </button>
-        </form>
-
-        {error && (
-          <div className="bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded mb-6">
-            {error}
-          </div>
-        )}
-
-        {loading && (
-          <div className="text-center py-12">
-            <div className="inline-block w-8 h-8 border-4 border-green-400 border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-gray-400">AIがあなたに最適なブキを分析しています...</p>
-          </div>
-        )}
-
-        {recommendations.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-green-400">
-              {rule} × {stage} のおすすめブキ
-            </h2>
-            {recommendations.map((rec, i) => (
-              <div
-                key={i}
-                className="bg-gray-800 border border-gray-700 rounded-lg p-5"
+          <form onSubmit={handleSubmit} className="glass rounded-2xl p-6 space-y-5 mb-8 animate-fade-in-up-delay-1">
+            <div>
+              <label className="block text-sm text-slate-400 mb-1.5">ルール</label>
+              <select
+                value={rule}
+                onChange={(e) => setRule(e.target.value)}
+                className="w-full bg-slate-800/50 border border-slate-600/50 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                required
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="bg-green-600 text-white text-sm font-bold w-7 h-7 rounded-full flex items-center justify-center">
-                    {i + 1}
-                  </span>
-                  <h3 className="text-xl font-bold text-yellow-400">{rec.weaponName}</h3>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div>
-                    <span className="text-green-400 font-bold">推薦理由：</span>
-                    <span className="text-gray-300">{rec.reason}</span>
+                <option value="">ルールを選択...</option>
+                {RULES.map((r) => (
+                  <option key={r} value={r}>{r}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm text-slate-400 mb-1.5">ステージ</label>
+              <select
+                value={stage}
+                onChange={(e) => setStage(e.target.value)}
+                className="w-full bg-slate-800/50 border border-slate-600/50 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                required
+              >
+                <option value="">ステージを選択...</option>
+                {STAGES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || !rule || !stage}
+              className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white font-bold py-3 rounded-xl transition-all text-lg hover:shadow-lg hover:shadow-indigo-500/25"
+            >
+              {loading ? "分析中..." : "ブキを診断する"}
+            </button>
+          </form>
+
+          {error && (
+            <div className="bg-red-900/40 border border-red-500/50 text-red-300 px-4 py-3 rounded-lg mb-6 animate-fade-in-up">
+              {error}
+            </div>
+          )}
+
+          {loading && (
+            <div className="text-center py-16 animate-fade-in-up">
+              <div className="inline-block w-10 h-10 border-4 border-indigo-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+              <p className="text-slate-400">最適なブキを分析しています...</p>
+            </div>
+          )}
+
+          {recommendations.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-lg font-bold text-slate-200 animate-fade-in-up">
+                <span className="text-indigo-400">{rule}</span>
+                <span className="text-slate-500 mx-2">x</span>
+                <span className="text-purple-400">{stage}</span>
+                <span className="text-slate-400 ml-2">のおすすめ</span>
+              </h2>
+              {recommendations.map((rec, i) => (
+                <div
+                  key={i}
+                  className={`glass rounded-2xl p-6 border-glow ${
+                    i === 0 ? "animate-fade-in-up" : i === 1 ? "animate-fade-in-up-delay-1" : "animate-fade-in-up-delay-2"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className={`bg-gradient-to-br ${rankColors[i] || rankColors[2]} text-slate-900 text-xs font-black w-9 h-9 rounded-full flex items-center justify-center`}>
+                      {rankLabels[i] || i + 1}
+                    </span>
+                    <h3 className="text-xl font-bold text-gradient-warm">{rec.weaponName}</h3>
                   </div>
-                  <div>
-                    <span className="text-purple-400 font-bold">立ち回りポイント：</span>
-                    <span className="text-gray-300">{rec.tips}</span>
+                  <div className="space-y-3 text-sm">
+                    <div className="glass-light rounded-lg p-3">
+                      <span className="text-indigo-400 font-bold text-xs uppercase tracking-wide">推薦理由</span>
+                      <p className="text-slate-300 mt-1">{rec.reason}</p>
+                    </div>
+                    <div className="glass-light rounded-lg p-3">
+                      <span className="text-purple-400 font-bold text-xs uppercase tracking-wide">立ち回りポイント</span>
+                      <p className="text-slate-300 mt-1">{rec.tips}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </main>
     </>
   );
