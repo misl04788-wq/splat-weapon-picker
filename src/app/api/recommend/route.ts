@@ -9,9 +9,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
   }
 
-  const { rule, stage } = await req.json();
-  if (!rule || !stage) {
-    return NextResponse.json({ error: "ルールとステージを選択してください" }, { status: 400 });
+  const { rule, stages } = await req.json();
+  if (!rule || !stages || !Array.isArray(stages) || stages.length !== 2) {
+    return NextResponse.json({ error: "ルールとステージ2つを選択してください" }, { status: 400 });
   }
 
   const userWeapons = await prisma.userWeapon.findMany({
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   const userWeaponNames = userWeapons.map((w) => w.weaponName);
 
   try {
-    const { allWeapons, myWeapons } = getRecommendations(rule, stage, userWeaponNames);
+    const { allWeapons, myWeapons } = getRecommendations(rule, stages, userWeaponNames);
     return NextResponse.json({ allWeapons, myWeapons });
   } catch (error) {
     console.error("Recommendation error:", error);

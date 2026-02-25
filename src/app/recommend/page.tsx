@@ -17,7 +17,8 @@ export default function RecommendPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [rule, setRule] = useState("");
-  const [stage, setStage] = useState("");
+  const [stage1, setStage1] = useState("");
+  const [stage2, setStage2] = useState("");
   const [allWeapons, setAllWeapons] = useState<Recommendation[]>([]);
   const [myWeapons, setMyWeapons] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(false);
@@ -31,7 +32,7 @@ export default function RecommendPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rule || !stage) return;
+    if (!rule || !stage1 || !stage2) return;
 
     setError("");
     setLoading(true);
@@ -42,7 +43,7 @@ export default function RecommendPage() {
       const res = await fetch("/api/recommend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rule, stage }),
+        body: JSON.stringify({ rule, stages: [stage1, stage2] }),
       });
       const data = await res.json();
 
@@ -111,6 +112,7 @@ export default function RecommendPage() {
   );
 
   const hasResults = allWeapons.length > 0;
+  const canSubmit = rule && stage1 && stage2 && stage1 !== stage2;
 
   return (
     <>
@@ -147,24 +149,44 @@ export default function RecommendPage() {
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm text-slate-400 mb-1.5">ステージ</label>
-              <select
-                value={stage}
-                onChange={(e) => setStage(e.target.value)}
-                className="w-full bg-slate-800/50 border border-slate-600/50 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all"
-                required
-              >
-                <option value="">ステージを選択...</option>
-                {STAGES.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1.5">ステージ 1</label>
+                <select
+                  value={stage1}
+                  onChange={(e) => setStage1(e.target.value)}
+                  className="w-full bg-slate-800/50 border border-slate-600/50 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  required
+                >
+                  <option value="">選択...</option>
+                  {STAGES.filter((s) => s !== stage2).map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1.5">ステージ 2</label>
+                <select
+                  value={stage2}
+                  onChange={(e) => setStage2(e.target.value)}
+                  className="w-full bg-slate-800/50 border border-slate-600/50 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  required
+                >
+                  <option value="">選択...</option>
+                  {STAGES.filter((s) => s !== stage1).map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
             </div>
+
+            {stage1 && stage2 && stage1 === stage2 && (
+              <p className="text-red-400 text-sm">異なるステージを選択してください</p>
+            )}
 
             <button
               type="submit"
-              disabled={loading || !rule || !stage}
+              disabled={loading || !canSubmit}
               className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white font-bold py-3 rounded-xl transition-all text-lg hover:shadow-lg hover:shadow-indigo-500/25"
             >
               {loading ? "分析中..." : "ブキを診断する"}
@@ -190,14 +212,16 @@ export default function RecommendPage() {
                 <p className="text-slate-400">
                   <span className="text-indigo-400 font-bold">{rule}</span>
                   <span className="text-slate-600 mx-2">x</span>
-                  <span className="text-purple-400 font-bold">{stage}</span>
+                  <span className="text-purple-400 font-bold">{stage1}</span>
+                  <span className="text-slate-600 mx-1">/</span>
+                  <span className="text-purple-400 font-bold">{stage2}</span>
                 </p>
               </div>
 
               {/* 全ブキからのおすすめ */}
               {renderSection(
                 "全ブキからのおすすめ",
-                "メタ・ステージ適性を総合分析",
+                "両ステージで活躍できるブキをメタ分析",
                 allWeapons,
                 "text-indigo-400"
               )}

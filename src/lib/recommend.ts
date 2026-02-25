@@ -487,13 +487,14 @@ type Rec = { weaponName: string; reason: string; tips: string };
 function pickTop3(
   scored: { weapon: Weapon; score: number }[],
   rule: string,
-  stage: string,
+  stages: string[],
   filterFn?: (w: Weapon) => boolean,
   isFavSection?: boolean
 ): Rec[] {
   const result: Rec[] = [];
   const usedCategories = new Set<string>();
   const usedRoles = new Set<string>();
+  const stageLabel = stages.join(" / ");
 
   for (const { weapon } of scored) {
     if (result.length >= 3) break;
@@ -512,8 +513,8 @@ function pickTop3(
 
     result.push({
       weaponName: weapon.name,
-      reason: generateReason(weapon, rule, stage, !!isFavSection, tierScore),
-      tips: generateTips(weapon, rule, stage),
+      reason: generateReason(weapon, rule, stageLabel, !!isFavSection, tierScore),
+      tips: generateTips(weapon, rule, stageLabel),
     });
   }
 
@@ -522,16 +523,16 @@ function pickTop3(
 
 export function getRecommendations(
   rule: string,
-  stage: string,
+  stages: string[],
   userWeaponNames: string[]
 ): { allWeapons: Rec[]; myWeapons: Rec[] } {
   const userWeaponSet = new Set(userWeaponNames);
 
-  // 全ブキにスコアを付ける（得意ブキボーナスなし）
-  const scored = WEAPONS.map((w) => ({
-    weapon: w,
-    score: scoreWeapon(w, rule, stage),
-  }));
+  // 両ステージのスコアを合算して平均（どちらでも活躍できるブキを評価）
+  const scored = WEAPONS.map((w) => {
+    const totalScore = stages.reduce((sum, st) => sum + scoreWeapon(w, rule, st), 0);
+    return { weapon: w, score: totalScore / stages.length };
+  });
 
   // スコア順にソート（同スコアはティアが高い方を優先）
   scored.sort((a, b) => {
@@ -540,11 +541,11 @@ export function getRecommendations(
   });
 
   // 全ブキから3つ
-  const allWeapons = pickTop3(scored, rule, stage);
+  const allWeapons = pickTop3(scored, rule, stages);
 
   // マイブキから3つ
   const myWeapons = userWeaponNames.length > 0
-    ? pickTop3(scored, rule, stage, (w) => userWeaponSet.has(w.name), true)
+    ? pickTop3(scored, rule, stages, (w) => userWeaponSet.has(w.name), true)
     : [];
 
   return { allWeapons, myWeapons };
