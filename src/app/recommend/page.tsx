@@ -18,7 +18,8 @@ export default function RecommendPage() {
   const router = useRouter();
   const [rule, setRule] = useState("");
   const [stage, setStage] = useState("");
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [allWeapons, setAllWeapons] = useState<Recommendation[]>([]);
+  const [myWeapons, setMyWeapons] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -34,7 +35,8 @@ export default function RecommendPage() {
 
     setError("");
     setLoading(true);
-    setRecommendations([]);
+    setAllWeapons([]);
+    setMyWeapons([]);
 
     try {
       const res = await fetch("/api/recommend", {
@@ -49,7 +51,8 @@ export default function RecommendPage() {
         return;
       }
 
-      setRecommendations(data.recommendations || []);
+      setAllWeapons(data.allWeapons || []);
+      setMyWeapons(data.myWeapons || []);
     } catch {
       setError("通信エラーが発生しました");
     } finally {
@@ -67,6 +70,47 @@ export default function RecommendPage() {
   ];
 
   const rankLabels = ["1st", "2nd", "3rd"];
+
+  const renderSection = (
+    title: string,
+    subtitle: string,
+    recs: Recommendation[],
+    accentClass: string
+  ) => (
+    <div className="space-y-4">
+      <div>
+        <h2 className={`text-lg font-bold ${accentClass} animate-fade-in-up`}>{title}</h2>
+        <p className="text-slate-500 text-sm">{subtitle}</p>
+      </div>
+      {recs.map((rec, i) => (
+        <div
+          key={i}
+          className={`glass rounded-2xl p-6 border-glow ${
+            i === 0 ? "animate-fade-in-up" : i === 1 ? "animate-fade-in-up-delay-1" : "animate-fade-in-up-delay-2"
+          }`}
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <span className={`bg-gradient-to-br ${rankColors[i] || rankColors[2]} text-slate-900 text-xs font-black w-9 h-9 rounded-full flex items-center justify-center`}>
+              {rankLabels[i] || i + 1}
+            </span>
+            <h3 className="text-xl font-bold text-gradient-warm">{rec.weaponName}</h3>
+          </div>
+          <div className="space-y-3 text-sm">
+            <div className="glass-light rounded-lg p-3">
+              <span className="text-indigo-400 font-bold text-xs uppercase tracking-wide">推薦理由</span>
+              <p className="text-slate-300 mt-1">{rec.reason}</p>
+            </div>
+            <div className="glass-light rounded-lg p-3">
+              <span className="text-purple-400 font-bold text-xs uppercase tracking-wide">立ち回りポイント</span>
+              <p className="text-slate-300 mt-1">{rec.tips}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const hasResults = allWeapons.length > 0;
 
   return (
     <>
@@ -140,39 +184,40 @@ export default function RecommendPage() {
             </div>
           )}
 
-          {recommendations.length > 0 && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-200 animate-fade-in-up">
-                <span className="text-indigo-400">{rule}</span>
-                <span className="text-slate-500 mx-2">x</span>
-                <span className="text-purple-400">{stage}</span>
-                <span className="text-slate-400 ml-2">のおすすめ</span>
-              </h2>
-              {recommendations.map((rec, i) => (
-                <div
-                  key={i}
-                  className={`glass rounded-2xl p-6 border-glow ${
-                    i === 0 ? "animate-fade-in-up" : i === 1 ? "animate-fade-in-up-delay-1" : "animate-fade-in-up-delay-2"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className={`bg-gradient-to-br ${rankColors[i] || rankColors[2]} text-slate-900 text-xs font-black w-9 h-9 rounded-full flex items-center justify-center`}>
-                      {rankLabels[i] || i + 1}
-                    </span>
-                    <h3 className="text-xl font-bold text-gradient-warm">{rec.weaponName}</h3>
-                  </div>
-                  <div className="space-y-3 text-sm">
-                    <div className="glass-light rounded-lg p-3">
-                      <span className="text-indigo-400 font-bold text-xs uppercase tracking-wide">推薦理由</span>
-                      <p className="text-slate-300 mt-1">{rec.reason}</p>
-                    </div>
-                    <div className="glass-light rounded-lg p-3">
-                      <span className="text-purple-400 font-bold text-xs uppercase tracking-wide">立ち回りポイント</span>
-                      <p className="text-slate-300 mt-1">{rec.tips}</p>
-                    </div>
-                  </div>
+          {hasResults && (
+            <div className="space-y-10">
+              <div className="text-center">
+                <p className="text-slate-400">
+                  <span className="text-indigo-400 font-bold">{rule}</span>
+                  <span className="text-slate-600 mx-2">x</span>
+                  <span className="text-purple-400 font-bold">{stage}</span>
+                </p>
+              </div>
+
+              {/* 全ブキからのおすすめ */}
+              {renderSection(
+                "全ブキからのおすすめ",
+                "メタ・ステージ適性を総合分析",
+                allWeapons,
+                "text-indigo-400"
+              )}
+
+              {/* マイブキからのおすすめ */}
+              {myWeapons.length > 0 ? (
+                renderSection(
+                  "マイブキからのおすすめ",
+                  "あなたの得意ブキの中からベストチョイス",
+                  myWeapons,
+                  "text-amber-400"
+                )
+              ) : (
+                <div className="glass rounded-2xl p-6 text-center animate-fade-in-up">
+                  <p className="text-slate-400 mb-2">マイブキが登録されていません</p>
+                  <a href="/mypage" className="text-indigo-400 hover:text-indigo-300 text-sm transition-colors">
+                    マイブキを登録する →
+                  </a>
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>

@@ -21,8 +21,8 @@ export async function POST(req: NextRequest) {
   const userWeaponNames = userWeapons.map((w) => w.weaponName);
 
   try {
-    const recommendations = getRecommendations(rule, stage, userWeaponNames);
-    return NextResponse.json({ recommendations });
+    const { allWeapons, myWeapons } = getRecommendations(rule, stage, userWeaponNames);
+    return NextResponse.json({ allWeapons, myWeapons });
   } catch (error) {
     console.error("Recommendation error:", error);
     return NextResponse.json({ error: "診断中にエラーが発生しました" }, { status: 500 });

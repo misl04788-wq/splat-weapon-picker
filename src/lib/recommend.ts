@@ -482,22 +482,56 @@ function generateTips(weapon: Weapon, rule: string, stage: string): string {
 // =============================================================================
 // メインの推薦関数
 // =============================================================================
+type Rec = { weaponName: string; reason: string; tips: string };
+
+function pickTop3(
+  scored: { weapon: Weapon; score: number }[],
+  rule: string,
+  stage: string,
+  filterFn?: (w: Weapon) => boolean,
+  isFavSection?: boolean
+): Rec[] {
+  const result: Rec[] = [];
+  const usedCategories = new Set<string>();
+  const usedRoles = new Set<string>();
+
+  for (const { weapon } of scored) {
+    if (result.length >= 3) break;
+    if (filterFn && !filterFn(weapon)) continue;
+
+    const role = getWeaponRole(weapon);
+
+    // 同カテゴリ・同役割の重複を避ける
+    if (usedCategories.has(weapon.category)) continue;
+    if (usedRoles.has(role) && result.length >= 2) continue;
+
+    usedCategories.add(weapon.category);
+    usedRoles.add(role);
+
+    const tierScore = WEAPON_TIER[weapon.name] || 2;
+
+    result.push({
+      weaponName: weapon.name,
+      reason: generateReason(weapon, rule, stage, !!isFavSection, tierScore),
+      tips: generateTips(weapon, rule, stage),
+    });
+  }
+
+  return result;
+}
+
 export function getRecommendations(
   rule: string,
   stage: string,
   userWeaponNames: string[]
-): { weaponName: string; reason: string; tips: string }[] {
+): { allWeapons: Rec[]; myWeapons: Rec[] } {
   const userWeaponSet = new Set(userWeaponNames);
 
-  // 全ブキにスコアを付ける
-  const scored = WEAPONS.map((w) => {
-    let score = scoreWeapon(w, rule, stage);
-    // 得意ブキに大ボーナス（上位に来やすくする）
-    if (userWeaponSet.has(w.name)) {
-      score += 25;
-    }
-    return { weapon: w, score };
-  });
+  // 全ブキにスコアを付ける（得意ブキボーナスなし）
+  const scored = WEAPONS.map((w) => ({
+    weapon: w,
+    score: scoreWeapon(w, rule, stage),
+  }));
 
   // スコア順にソート（同スコアはティアが高い方を優先）
   scored.sort((a, b) => {
@@ -505,34 +539,13 @@ export function getRecommendations(
     return (WEAPON_TIER[b.weapon.name] || 0) - (WEAPON_TIER[a.weapon.name] || 0);
   });
 
-  // 上位から、役割バランスを考慮して3つ選ぶ
-  const result: { weaponName: string; reason: string; tips: string }[] = [];
-  const usedCategories = new Set<string>();
-  const usedRoles = new Set<string>();
+  // 全ブキから3つ
+  const allWeapons = pickTop3(scored, rule, stage);
 
-  for (const { weapon } of scored) {
-    if (result.length >= 3) break;
+  // マイブキから3つ
+  const myWeapons = userWeaponNames.length > 0
+    ? pickTop3(scored, rule, stage, (w) => userWeaponSet.has(w.name), true)
+    : [];
 
-    const role = getWeaponRole(weapon);
-
-    // 同カテゴリ・同役割の重複を避ける（ただし得意ブキは例外）
-    if (!userWeaponSet.has(weapon.name)) {
-      if (usedCategories.has(weapon.category)) continue;
-      if (usedRoles.has(role) && result.length >= 2) continue;
-    }
-
-    usedCategories.add(weapon.category);
-    usedRoles.add(role);
-
-    const isFavorite = userWeaponSet.has(weapon.name);
-    const tierScore = WEAPON_TIER[weapon.name] || 2;
-
-    result.push({
-      weaponName: weapon.name,
-      reason: generateReason(weapon, rule, stage, isFavorite, tierScore),
-      tips: generateTips(weapon, rule, stage),
-    });
-  }
-
-  return result;
+  return { allWeapons, myWeapons };
 }
