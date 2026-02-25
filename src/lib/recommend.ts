@@ -292,6 +292,21 @@ const STAGE_TRAITS: Record<string, StageTrait> = {
     categoryBonus: { シューター: 2, マニューバー: 1, スロッシャー: 1, スピナー: 1 },
     description: "バランスの良い中規模ステージ。万能なブキが活躍しやすい",
   },
+  ナンプラー遺跡: {
+    size: "wide", elevation: "vertical", sightlines: "open", engageRange: "long",
+    categoryBonus: { チャージャー: 4, スピナー: 3, ストリンガー: 2, シューター: 1, ローラー: -2, フデ: -2 },
+    description: "広大で高低差のある遺跡ステージ。長射程が高台から制圧しやすい",
+  },
+  マンタマリア号: {
+    size: "medium", elevation: "vertical", sightlines: "mixed", engageRange: "mid",
+    categoryBonus: { ブラスター: 3, スロッシャー: 3, チャージャー: 2, ローラー: 1, シェルター: 1 },
+    description: "船の甲板と船内の二層構造。高低差を活かした曲射や爆風が有効",
+  },
+  デカライン高架下: {
+    size: "medium", elevation: "flat", sightlines: "open", engageRange: "mid",
+    categoryBonus: { シューター: 3, マニューバー: 2, スピナー: 2, ワイパー: 1, チャージャー: 1 },
+    description: "平坦で見通しの良いステージ。正面の撃ち合いが重要で機動力が活きる",
+  },
 };
 
 // =============================================================================
